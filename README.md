@@ -51,6 +51,13 @@ The backend never guesses a missing result. A PASS must contain zero detections,
 a DEFECT must contain at least one, and `defect_count` must equal the number of
 detections. Forecast values are displayed only when they were submitted.
 
+## Local ESP32-CAM integration
+
+The separate [`integrations/`](integrations/README.md) folder contains an Arduino
+ESP32-CAM client and a Dockerized local AI server. The server analyses captured
+images and submits inspection results to this dashboard through the existing
+`POST /api/v1/inspections/results` endpoint.
+
 ## Quick start (local)
 
 Prerequisites: PHP 8.2+ with `pdo_mysql`, Composer 2, Node 20+, MySQL 8 or

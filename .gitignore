@@ -21,6 +21,8 @@
 /public/storage
 /storage/*.key
 /storage/pail
+__pycache__/
+*.py[cod]
 /vendor
 Homestead.json
 Homestead.yaml

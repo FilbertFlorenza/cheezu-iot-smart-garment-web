@@ -1,0 +1,31 @@
+services:
+  local-ai-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: garment-local-ai-server:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      HOST: 0.0.0.0
+      OUTBOX_PATH: /data/inspection-outbox.sqlite3
+    ports:
+      - "${PORT:-8001}:${PORT:-8001}"
+    volumes:
+      - inspection-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8001') + '/health', timeout=2).read()"
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  inspection-data:
