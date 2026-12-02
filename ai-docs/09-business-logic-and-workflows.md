@@ -143,6 +143,10 @@ Only metrics with stored predictions are charted. Values are never synthesised.
 All "today"/"24h" calculations use the application clock (UTC). Display formatting converts to
 `APP_DISPLAY_TIMEZONE`.
 
+The current web dashboard presents inspection and device data only. Forecast ingestion and API
+functionality remain implemented, but forecast pages and dashboard summaries are not exposed in the
+web interface during this phase.
+
 ## Device liveness
 
 `Device::isOnline()`:

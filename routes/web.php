@@ -3,7 +3,6 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DeviceController;
-use App\Http\Controllers\Web\ForecastController;
 use App\Http\Controllers\Web\InspectionController;
 use App\Http\Controllers\Web\SettingsController;
 use App\Http\Controllers\Web\UserController;
@@ -30,10 +29,6 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
     Route::patch('/devices/{device}/deactivate', [DeviceController::class, 'deactivate'])->name('devices.deactivate');
     Route::patch('/devices/{device}/activate', [DeviceController::class, 'activate'])->name('devices.activate');
-
-    Route::get('/forecasts/cloud', [ForecastController::class, 'cloud'])->name('forecasts.cloud');
-    Route::get('/forecasts/network', [ForecastController::class, 'network'])->name('forecasts.network');
-    Route::get('/forecasts/{forecast}', [ForecastController::class, 'show'])->name('forecasts.show');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

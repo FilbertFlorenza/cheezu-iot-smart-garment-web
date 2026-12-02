@@ -11,11 +11,10 @@
             </x-slot>
         </x-page-header>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <x-stat-card label="Users" :value="number_format($system['counts']['users'])" hint="Staff accounts" tone="blue" />
             <x-stat-card label="Devices" :value="number_format($system['counts']['devices'])" hint="Registered inspection units" tone="emerald" />
             <x-stat-card label="Inspections" :value="number_format($system['counts']['inspections'])" hint="Stored inspection results" tone="slate" />
-            <x-stat-card label="Forecasts" :value="number_format($system['counts']['forecasts'])" hint="Cloud and network records" tone="amber" />
         </div>
 
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -65,8 +64,6 @@
                     <dl class="mt-3 space-y-2 text-xs">
                         @foreach ([
                             ['Inspection results', 'POST /api/v1/inspections/results'],
-                            ['Cloud forecast', 'POST /api/v1/forecasts/cloud'],
-                            ['Network forecast', 'POST /api/v1/forecasts/network'],
                             ['Health check', 'GET /api/v1/health'],
                         ] as $endpoint)
                             <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
@@ -83,7 +80,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-sm font-semibold text-slate-900">Service API tokens</h2>
-                    <p class="text-xs text-slate-500">Tokens issued to the inference and forecasting services. Plain tokens are never stored.</p>
+                    <p class="text-xs text-slate-500">Tokens used by the local inspection server. Plain tokens are never stored.</p>
                 </div>
                 <code class="rounded bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-100">php artisan service:token</code>
             </div>
@@ -92,7 +89,7 @@
                 <div class="p-5">
                     <x-empty-state
                         title="No service tokens issued"
-                        message="Issue a token with php artisan service:token so the inference or forecasting service can authenticate." />
+                        message="Issue a token with php artisan service:token so the inspection server can authenticate." />
                 </div>
             @else
                 <div class="overflow-x-auto">

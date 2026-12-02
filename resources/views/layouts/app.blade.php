@@ -52,25 +52,6 @@
                 </div>
             </div>
 
-            <div>
-                <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Forecasting</p>
-                <div class="mt-2 space-y-1">
-                    <x-sidebar-link :href="route('forecasts.cloud')" :active="request()->routeIs('forecasts.cloud')">
-                        <x-slot name="icon">
-                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z"/></svg>
-                        </x-slot>
-                        Cloud Forecasting
-                    </x-sidebar-link>
-
-                    <x-sidebar-link :href="route('forecasts.network')" :active="request()->routeIs('forecasts.network')">
-                        <x-slot name="icon">
-                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.75m10.5 0H21M6.75 12a5.25 5.25 0 0 1 10.5 0M12 6.75V3m0 18v-3.75M4.5 4.5l2.25 2.25m10.5 10.5 2.25 2.25m0-15-2.25 2.25M6.75 17.25 4.5 19.5"/></svg>
-                        </x-slot>
-                        Network Forecasting
-                    </x-sidebar-link>
-                </div>
-            </div>
-
             @if (auth()->user()?->isAdministrator())
                 <div>
                     <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Administration</p>
@@ -114,15 +95,10 @@
                 </button>
                 <div class="min-w-0">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Quality Control</p>
-                    <p class="truncate text-sm font-medium text-slate-700">Fabric inspection &amp; forecasting</p>
+                    <p class="truncate text-sm font-medium text-slate-700">Fabric inspection operations</p>
                 </div>
 
                 <div class="ml-auto flex items-center gap-3">
-                    <a href="{{ route('forecasts.cloud') }}" class="hidden items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:inline-flex">
-                        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                        Forecast feed
-                    </a>
-
                     <div x-data="{ open: false }" class="relative">
                         <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100">
                             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white">

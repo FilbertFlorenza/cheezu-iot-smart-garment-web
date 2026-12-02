@@ -23,7 +23,7 @@
                     Real-time fabric inspection for production quality control.
                 </h1>
                 <p class="mt-4 max-w-md text-sm leading-6 text-slate-400">
-                    Monitor ESP32-CAM inspections, review defect evidence, and anticipate cloud and network capacity from one operational dashboard.
+                    Manage connected inspection devices, review incoming results, and keep defect evidence in one place.
                 </p>
 
                 <div class="mt-10 grid max-w-lg grid-cols-3 gap-4">

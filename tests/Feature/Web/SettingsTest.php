@@ -2,18 +2,31 @@
 
 use App\Enums\Role;
 
-test('settings show runtime information and integration endpoints', function () {
+test('settings show runtime information and IoT integration endpoints', function () {
     $this->actingAs(staffUser(Role::Administrator))
         ->get('/settings')
         ->assertOk()
         ->assertSee('System settings')
         ->assertSee('Defect classes')
         ->assertSee('POST /api/v1/inspections/results')
-        ->assertSee('php artisan service:token');
+        ->assertSee('php artisan service:token')
+        ->assertDontSee('Forecast')
+        ->assertDontSee('/api/v1/forecasts/');
+});
+
+test('settings only list tokens used by the inspection server', function () {
+    serviceToken(['inspections:write'], ['name' => 'Inference Service']);
+    serviceToken(['forecasts:cloud:write'], ['name' => 'Cloud Forecaster']);
+
+    $this->actingAs(staffUser(Role::Administrator))
+        ->get('/settings')
+        ->assertOk()
+        ->assertSee('Inference Service')
+        ->assertDontSee('Cloud Forecaster');
 });
 
 test('an administrator can revoke a service token', function () {
-    [$service, $plain] = serviceToken(['read']);
+    [$service, $plain] = serviceToken(['inspections:write', 'read']);
     $token = $service->tokens()->firstOrFail();
 
     $this->actingAs(staffUser(Role::Administrator))

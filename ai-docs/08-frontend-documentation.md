@@ -49,9 +49,9 @@ installed but not used. See [16](16-known-limitations-and-technical-debt.md).
 
 `x-app-layout` provides:
 
-- Fixed dark sidebar (`w-64`) with Monitoring, Forecasting, and Administration sections.
+- Fixed dark sidebar (`w-64`) with inspection monitoring and Administration sections.
 - Admin links rendered only when `auth()->user()?->isAdministrator()`.
-- Sticky header with page context, forecast shortcut, user menu (profile, sign out).
+- Sticky header with page context and user menu (profile, sign out).
 - Flash message outlet and footer with display timezone/environment.
 - Mobile sidebar via Alpine (`sidebarOpen`), with an overlay and `x-cloak`.
 - `@stack('scripts')` at the end for page-level chart scripts.
@@ -66,10 +66,9 @@ Located in `resources/views/components/` (anonymous Blade components unless note
 | --- | --- | --- |
 | `page-header` | Title, subtitle, `meta` and `actions` slots | Most pages |
 | `stat-card` | KPI card with label, value, hint, tone | Dashboard, device detail, settings |
-| `status-badge` | Coloured enum badge | Devices, inspections, forecasts |
+| `status-badge` | Coloured enum badge | Devices, inspections |
 | `empty-state` | Title/message placeholder | Dashboard, lists |
 | `flash-message` | Session `status` banner | App layout |
-| `forecast-charts` | Predicted vs actual Chart.js blocks | Forecast index/show |
 | `devices/form` | Shared create/edit device fields | Device create/edit |
 | `users/form` | Shared create/edit user fields | User create/edit |
 | `sidebar-link` | Active-aware sidebar nav item with icon slot | App layout |
@@ -95,22 +94,23 @@ Each page pushes a script block:
 | Route | View | Auth | Notable data |
 | --- | --- | --- | --- |
 | `GET /login` | `auth/login.blade.php` | guest | Email/password/remember; no register link |
-| `GET /dashboard` | `dashboard.blade.php` | any staff | Summary, trend, distribution, recent, devices, forecasts, warnings |
+| `GET /dashboard` | `dashboard.blade.php` | any staff | Inspection summary/trend/distribution, recent inspections, device fleet |
 | `GET /inspections` | `inspections/index.blade.php` | staff | Filter form, paginated table (15/page) |
 | `GET /inspections/{uuid}` | `inspections/show.blade.php` | staff | Metadata, detections with overlays, image |
 | `GET /devices` | `devices/index.blade.php` | staff | Filters, paginated table (10/page) |
 | `GET /devices/create` | `devices/create.blade.php` | admin | `x-devices.form` |
 | `GET /devices/{id}` | `devices/show.blade.php` | staff | Stats, recent inspections, activate/deactivate |
 | `GET /devices/{id}/edit` | `devices/edit.blade.php` | admin | `x-devices.form` |
-| `GET /forecasts/cloud` | `forecasts/index.blade.php` | staff | Active forecast, charts, warnings, history |
-| `GET /forecasts/network` | `forecasts/index.blade.php` | staff | Same view, network catalogue |
-| `GET /forecasts/{id}` | `forecasts/show.blade.php` | staff | One forecast's series and warnings |
 | `GET /users` | `users/index.blade.php` | admin | Filters, staff-only paginated table |
 | `GET /users/create` | `users/create.blade.php` | admin | `x-users.form` |
 | `GET /users/{id}/edit` | `users/edit.blade.php` | admin | `x-users.form`, status toggle |
 | `GET /settings` | `settings/index.blade.php` | admin | System facts, counts, service tokens |
 | `GET /profile` | `profile/edit.blade.php` | any staff | Account info + password forms |
 | `GET /` | — | — | Redirects to dashboard or login |
+
+Forecasting is currently hidden from the web dashboard: its web routes are not registered, and its
+navigation, dashboard panels, and settings references are removed. Forecast API routes and stored
+data remain available for integrations and possible later re-enablement.
 
 Unrouted views: `auth/register`, `auth/forgot-password`, `auth/reset-password`,
 `auth/verify-email`, `auth/confirm-password`, `welcome`, `layouts/navigation`.

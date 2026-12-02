@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Device;
-use App\Models\Forecast;
 use App\Models\Inspection;
 use App\Models\User;
 use App\Services\ImageStorageService;
@@ -22,7 +21,8 @@ class SettingsController extends Controller
             ->with('tokenable')
             ->latest()
             ->get()
-            ->filter(fn (PersonalAccessToken $token) => $token->tokenable?->isService())
+            ->filter(fn (PersonalAccessToken $token) => $token->tokenable?->isService()
+                && (in_array('inspections:write', $token->abilities, true) || in_array('*', $token->abilities, true)))
             ->values();
 
         return view('settings.index', [
@@ -42,7 +42,6 @@ class SettingsController extends Controller
                     'users' => User::query()->staff()->count(),
                     'devices' => Device::query()->count(),
                     'inspections' => Inspection::query()->count(),
-                    'forecasts' => Forecast::query()->count(),
                 ],
             ],
         ]);

@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <x-page-header
             title="Operations dashboard"
-            subtitle="Live inspection quality metrics, device health, and the latest cloud and network forecasts.">
+            subtitle="Live inspection results and connected device health.">
             <x-slot name="meta">
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 ring-1 ring-slate-200">
@@ -12,12 +12,6 @@
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 ring-1 ring-slate-200">
                         {{ $summary['last_24h'] }} in the last 24 hours
                     </span>
-                    @if ($warningCount > 0)
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 font-medium text-rose-700 ring-1 ring-rose-200">
-                            <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
-                            {{ $warningCount }} active forecast {{ Str::plural('warning', $warningCount) }}
-                        </span>
-                    @endif
                 </div>
             </x-slot>
             <x-slot name="actions">
@@ -174,96 +168,6 @@
             </section>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            @foreach ([
-                ['source' => \App\Enums\ForecastSource::Cloud, 'forecast' => $cloudForecast, 'route' => route('forecasts.cloud')],
-                ['source' => \App\Enums\ForecastSource::Network, 'forecast' => $networkForecast, 'route' => route('forecasts.network')],
-            ] as $entry)
-                @php
-                    $forecast = $entry['forecast'];
-                    $latestByMetric = $forecast
-                        ? $forecast->predictions->groupBy('metric_name')->map(fn ($rows) => $rows->sortBy('predicted_at')->last())->take(3)
-                        : collect();
-                @endphp
-                <section class="panel">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-900">{{ $entry['source']->label() }}</h2>
-                            <p class="text-xs text-slate-500">Latest active forecast</p>
-                        </div>
-                        <a href="{{ $entry['route'] }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Open</a>
-                    </div>
-
-                    @if ($forecast)
-                        <div class="space-y-4 p-5">
-                            <div class="flex flex-wrap items-center gap-2 text-xs">
-                                <span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600">{{ $forecast->model_name }} · {{ $forecast->model_version }}</span>
-                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">Horizon {{ $forecast->forecast_horizon_minutes }} min</span>
-                                <x-status-badge :label="$forecast->status->label()" :color="$forecast->status->color()" />
-                            </div>
-
-                            <dl class="grid grid-cols-2 gap-3 text-xs">
-                                <div>
-                                    <dt class="text-slate-400">Generated</dt>
-                                    <dd class="mt-0.5 font-medium text-slate-700">{{ display_datetime($forecast->generated_at) }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="text-slate-400">Received</dt>
-                                    <dd class="mt-0.5 font-medium text-slate-700">{{ display_datetime($forecast->received_at) }}</dd>
-                                </div>
-                            </dl>
-
-                            @if ($latestByMetric->isNotEmpty())
-                                <div class="grid grid-cols-3 gap-2">
-                                    @foreach ($latestByMetric as $metric => $prediction)
-                                        <div class="rounded-lg bg-slate-50 p-2.5">
-                                            <p class="truncate text-[10px] uppercase tracking-wide text-slate-400">{{ metric_label($metric, $forecast->source_type->metricConfigKey()) }}</p>
-                                            <p class="mt-1 text-sm font-semibold text-slate-800">{{ number_format($prediction->predicted_value, 1) }}<span class="text-[10px] font-normal text-slate-400"> {{ $prediction->unit() }}</span></p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-                    @else
-                        <div class="p-5">
-                            <x-empty-state
-                                title="No forecast received"
-                                message="Send results to the {{ $entry['source']->shortLabel() }} forecasting API to populate this panel." />
-                        </div>
-                    @endif
-                </section>
-            @endforeach
-        </div>
-
-        <section class="panel">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-semibold text-slate-900">Active forecast warnings</h2>
-                    <p class="text-xs text-slate-500">High and critical risks from the latest active forecasts</p>
-                </div>
-                <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">{{ $warningCount }}</span>
-            </div>
-
-            @if ($warnings->isEmpty())
-                <div class="p-5">
-                    <x-empty-state title="No active warnings" message="No high or critical anomaly risks are currently reported by either forecaster." />
-                </div>
-            @else
-                <div class="divide-y divide-slate-100">
-                    @foreach ($warnings as $warning)
-                        <div class="flex flex-wrap items-center gap-3 px-5 py-3">
-                            <span class="h-2 w-2 rounded-full {{ $warning->risk_level->dotColor() }}"></span>
-                            <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">{{ $warning->forecast->source_type->shortLabel() }}</span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-xs font-semibold text-slate-800">{{ $warning->metricLabel() }} · {{ $warning->risk_level->label() }} risk</p>
-                                <p class="text-[11px] text-slate-400">Predicted {{ number_format($warning->predicted_value, 1) }} {{ $warning->unit() }} at {{ display_datetime($warning->predicted_at) }}</p>
-                            </div>
-                            <a href="{{ route('forecasts.show', $warning->forecast) }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Inspect</a>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </section>
     </div>
 
     @if ($summary['total'] > 0)

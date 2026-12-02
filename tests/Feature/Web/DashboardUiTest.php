@@ -2,8 +2,6 @@
 
 use App\Enums\Role;
 use App\Models\Device;
-use App\Models\Forecast;
-use App\Models\ForecastPrediction;
 use App\Models\Inspection;
 
 test('the dashboard renders database-driven statistics', function () {
@@ -20,26 +18,14 @@ test('the dashboard renders database-driven statistics', function () {
         ->assertSee('DEVICE-001');
 });
 
-test('the dashboard shows forecast summaries and warnings', function () {
-    $forecast = Forecast::factory()->cloud()->create(['model_version' => 'v7.0']);
-
-    ForecastPrediction::factory()->create([
-        'forecast_id' => $forecast->id,
-        'metric_name' => 'memory_utilization',
-        'metric_unit' => '%',
-        'predicted_value' => 91.2,
-        'predicted_at' => now()->addMinutes(20),
-        'risk_level' => 'CRITICAL',
-        'anomaly_risk' => 0.94,
-    ]);
-
+test('the dashboard focuses on inspections and devices', function () {
     $this->actingAs(staffUser(Role::Operator))
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee('Cloud Resources')
-        ->assertSee('Memory Utilization')
-        ->assertSee('Critical risk')
-        ->assertSee('v7.0');
+        ->assertSee('Recent inspections')
+        ->assertSee('Device fleet')
+        ->assertDontSee('Forecast')
+        ->assertDontSee('forecasts/');
 });
 
 test('the dashboard renders empty states without data', function () {
@@ -47,8 +33,8 @@ test('the dashboard renders empty states without data', function () {
         ->get('/dashboard')
         ->assertOk()
         ->assertSee('No inspections recorded yet')
-        ->assertSee('No forecast received')
-        ->assertSee('No active warnings');
+        ->assertSee('No devices registered.')
+        ->assertDontSee('Forecast');
 });
 
 test('operators cannot access administration screens', function (string $path) {
