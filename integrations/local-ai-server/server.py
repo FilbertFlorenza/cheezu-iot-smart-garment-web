@@ -177,6 +177,11 @@ def create_handler(application: InspectionApplication, settings: Settings):
 
         def _send_json(self, status: int, data: dict[str, object]) -> None:
             body = json.dumps(data, ensure_ascii=True).encode("utf-8")
+            logger.info(
+                "HTTP response status=%d json=%s",
+                status,
+                body.decode("utf-8"),
+            )
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

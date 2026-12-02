@@ -66,7 +66,7 @@ If the analysis succeeds but Laravel is unavailable, the result is still returne
 - `AI_QUOTA_EXCEEDED` means the cloud provider account has no remaining API credits. Add API credits with that provider, or install a vision-capable Ollama model and switch `AI_PROVIDER=ollama` and `OLLAMA_MODEL` in `.env`. Restart with `docker compose up -d --force-recreate`.
 - `AI_PROVIDER_RATE_LIMITED` means the provider is throttling requests; wait and retry.
 - `AI_PROVIDER_AUTH_FAILED` means the provider rejected the configured key or account access.
-- The server reports provider failures in `docker compose logs`; provider response bodies and credentials are not returned to the ESP32.
+- `docker compose logs -f` includes the HTTP status and exact JSON response sent by the local server. Request headers, tokens, images, and raw provider response bodies are not logged.
 - If using Ollama, the configured model must be downloaded and support image input. On the host, `ollama list` shows installed models; download a vision model before selecting it.
 
 ## Result mapping and limitations

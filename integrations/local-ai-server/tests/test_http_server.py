@@ -96,11 +96,19 @@ class HttpServerTests(unittest.TestCase):
             },
             method="POST",
         )
-        with urllib.request.urlopen(request) as response:
-            result = json.loads(response.read())
+        with self.assertLogs("local-ai-server", level="INFO") as captured_logs:
+            with urllib.request.urlopen(request) as response:
+                response_body = response.read()
+                result = json.loads(response_body)
 
         self.assertEqual(result["status"], "DEFECT")
         self.assertEqual(self.application.received, (image, "DEVICE-009"))
+        self.assertTrue(
+            any(
+                "HTTP response status=200 json=" + response_body.decode("utf-8") in log_line
+                for log_line in captured_logs.output
+            )
+        )
 
     def test_returns_actionable_provider_error_without_raw_provider_body(self):
         self.application.error = AIProviderError(
